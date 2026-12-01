@@ -14,7 +14,7 @@ This is the pilot behind a research question: *when a detection rule is adjusted
 2. Keeps Sysmon Event ID 10 (ProcessAccess) events whose target is `lsass.exe` (4 events).
 3. Applies three rule versions to those same events and prints alerts, attack events and false positives for each.
 
-| Version | Condition | Alerts | Attack | False positives |
+| Version | Condition | Alerts | Attack | Provisional false positives |
 |---|---|---|---|---|
 | v0 | any process accessing `lsass.exe` | 4 | 1 | 3 |
 | v1 | v0, excluding events whose source is `svchost.exe` | 1 | 1 | 0 |
@@ -49,7 +49,7 @@ Output should match [`expected_output_multi_run.txt`](expected_output_multi_run.
 | Executions with at least one alert (of 10) | 10 | 10 | 10 |
 | Alerts on unlabelled events (not verified) | 2,551 | 1,857 | 7 |
 
-What it shows: v2 drops 7 of 26 attack-related events (their access masks lack VM_READ) yet every execution still raises at least one alert, so event-level and execution-level results differ. What it cannot show: with only 10 executions the Wilson 95% lower bound for 10/10 is about 72%, and v1 vs v2 cannot be judged on false positives because the non-attack events are unverified system activity.
+What it shows: v2 raises an alert on 19 of 26 attack-related events; the other 7 (access masks without VM_READ) do not alert, yet every execution still raises at least one alert, so event-level and execution-level results differ. Whether those 7 are essential steps is not established, so they are not called misses. What it cannot show: with only 10 executions the Wilson 95% lower bound for 10/10 is about 72%, and v1 vs v2 cannot be judged on false positives because the non-attack events are unverified system activity.
 
 **How events are labelled.** An event is "attack-related" only if the source process's own Sysmon Event ID 1 record (matched by ProcessGuid) contains the tool name or command-line argument listed per run in the script. The label does not use any rule condition, so it is not circular with v1 or v2. Every other lsass event is "unlabelled" and is deliberately **not** called a false positive.
 
